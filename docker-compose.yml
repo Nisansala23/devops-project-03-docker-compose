@@ -1,0 +1,77 @@
+version: '3.8'
+
+services:
+
+  # PostgreSQL Database Service
+ 
+  database:
+    image: postgres:15-alpine
+    container_name: pizzashop-database
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - pizzashop-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Spring Boot Backend Service
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: pizzashop-backend:v1
+    container_name: pizzashop-backend
+    restart: unless-stopped
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL}
+      SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME}
+      SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: ${SPRING_JPA_HIBERNATE_DDL_AUTO}
+    ports:
+      - "8080:8080"
+    networks:
+      - pizzashop-network
+
+
+  # React Frontend Service
+  
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    image: pizzashop-frontend:v1
+    container_name: pizzashop-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+    networks:
+      - pizzashop-network
+
+
+# Networks
+
+networks:
+  pizzashop-network:
+    driver: bridge
+
+# Volumes (for data persistence)
+
+volumes:
+  postgres_data:
+    driver: local
