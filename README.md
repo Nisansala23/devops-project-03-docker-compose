@@ -210,7 +210,7 @@ Result: Small image ~180MB
 
 🎬 **Frontend Demo Video** (0.28s loop)
 
-https://user-images.githubusercontent.com/173238597/videos/demo.mp4
+  ![Demo Video](./screenshots/demo.mp4)
 
 *Shows: Homepage animation → Products loading from database → Admin panel*
 
