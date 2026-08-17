@@ -3,8 +3,18 @@ name: Pizza Shop CI/CD Pipeline
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'README.md'
+      - 'screenshots/**'
+      - '.github/ISSUE_TEMPLATE/**'
+      - '.gitignore'
   pull_request:
     branches: [main]
+    paths-ignore:
+      - 'README.md'
+      - 'screenshots/**'
+      - '.github/ISSUE_TEMPLATE/**'
+      - '.gitignore'
 
 env:
   AWS_REGION: us-east-1
@@ -51,7 +61,7 @@ jobs:
           echo "Pushing Frontend Image to ECR..."
           docker push $ECR_REGISTRY/${{ env.FRONTEND_IMAGE }}:latest
           docker push $ECR_REGISTRY/${{ env.FRONTEND_IMAGE }}:${{ github.run_number }}
-          echo " Frontend image pushed!"
+          echo "Frontend image pushed successfully!"
 
       # Step 5: Build and Push Backend Image
       - name: Build and Push Backend Image
@@ -66,7 +76,7 @@ jobs:
           echo "Pushing Backend Image to ECR..."
           docker push $ECR_REGISTRY/${{ env.BACKEND_IMAGE }}:latest
           docker push $ECR_REGISTRY/${{ env.BACKEND_IMAGE }}:${{ github.run_number }}
-          echo " Backend image pushed!"
+          echo "Backend image pushed successfully!"
 
   # ─────────────────────────────────────
   # JOB 2: Deploy to EC2
@@ -105,7 +115,7 @@ jobs:
             # Cleanup old images
             docker image prune -f
 
-            echo " Deployment complete!"
+            echo "Deployment complete!"
 
   # ─────────────────────────────────────
   # JOB 3: Summary
@@ -118,10 +128,10 @@ jobs:
     steps:
       - name: Print Summary
         run: |
-          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-          echo " Pipeline Completed Successfully!"
-          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-          echo " Pizza Shop is LIVE!"
-          echo " http://${{ secrets.EC2_HOST }}"
-          echo " Build Number: ${{ github.run_number }}"
-          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          echo "========================================"
+          echo "Pipeline Completed Successfully!"
+          echo "========================================"
+          echo "Pizza Shop is LIVE!"
+          echo "http://${{ secrets.EC2_HOST }}"
+          echo "Build Number: ${{ github.run_number }}"
+          echo "========================================"
