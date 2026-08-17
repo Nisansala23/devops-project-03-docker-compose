@@ -210,7 +210,7 @@ Result: Small image ~180MB
 
 🎬 **Frontend Demo Video** (0.28s loop)
 
-  ![Demo Video](./screenshots/demo.mp4)
+  ![Demo Video](./screenshots/demo.gif)
 
 *Shows: Homepage animation → Products loading from database → Admin panel*
 
